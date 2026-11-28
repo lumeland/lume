@@ -392,8 +392,6 @@ async function init(targetDir: string | undefined, options: InitOptions) {
       return full;
     });
 
-    console.log({ packages });
-
     writeFile(root, lumeConfigPath, lumeConfig);
     run(pkgManager, installArgs(...packages), root);
 
