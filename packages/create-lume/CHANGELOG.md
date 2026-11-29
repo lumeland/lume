@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## 1.0.5 - Unreleased
+## 1.0.5 - 2026-11-29
 
 ### Fixed
 
 - Removed `console.log()` in the Deno migration.
+- Configured tsconfig.json for `jsx` files.
 
 ## 1.0.4 - 2026-11-22
 

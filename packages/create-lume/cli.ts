@@ -502,9 +502,11 @@ function createNodeFiles(root: string, name?: string) {
       module: "NodeNext",
       jsx: "react-jsx",
       jsxImportSource: "@lumeland/ssx",
+      allowJs: true,
       allowImportingTsExtensions: true,
       rewriteRelativeImportExtensions: true,
       erasableSyntaxOnly: true,
+      noEmit: true,
     },
   });
 }
