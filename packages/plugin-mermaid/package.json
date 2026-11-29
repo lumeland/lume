@@ -22,13 +22,13 @@
     "test:update": "vitest run -u"
   },
   "dependencies": {
-    "mermaid": "^13.0.0-alpha.3"
+    "mermaid": "^13.0.0-alpha.4"
   },
   "devDependencies": {
     "@lumeland/testing": "workspace:^",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@lumeland/core": "workspace:^"
