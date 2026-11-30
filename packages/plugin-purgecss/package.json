@@ -1,6 +1,6 @@
 {
   "name": "@lumeland/plugin-purgecss",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Plugin to use PurgeCSS to remove unused CSS code.",
   "keywords": [
     "lume-plugin"
@@ -24,14 +24,14 @@
     "test:update": "vitest run -u"
   },
   "dependencies": {
-    "purgecss": "^8.0.0",
-    "purgecss-from-html": "^8.0.0"
+    "purgecss": "^9.1.0",
+    "purgecss-from-html": "^9.1.0"
   },
   "devDependencies": {
     "@lumeland/testing": "workspace:^",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@lumeland/core": "workspace:^"
