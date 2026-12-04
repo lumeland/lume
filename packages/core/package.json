@@ -1,6 +1,6 @@
 {
   "name": "@lumeland/core",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "description": "The core of Lume SSG",
   "license": "MIT",
   "author": "Óscar Otero",
@@ -19,16 +19,16 @@
     "test:update": "vitest run -u"
   },
   "dependencies": {
-    "@lumeland/dom": "^1.0.0",
+    "@lumeland/dom": "^1.1.0",
     "deno-std": "^1.6.0",
-    "remove-markdown": "0.8.0",
-    "temporal-polyfill": "^1.0.8",
-    "ws": "^8.23.0"
+    "remove-markdown": "0.8.3",
+    "temporal-polyfill": "^1.0.9",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/ws": "^8.18.2",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

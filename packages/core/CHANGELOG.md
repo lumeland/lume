@@ -5,12 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.1.0 - 2026-12-04
 
 ### Added
 
 - `watcher.dependencies` now applies to ignored dependencies: a change below a
-  path listed in `watcher.ignore` marks its dependent file changed.
+  path listed in `watcher.ignore` marks its dependent file changed [#888](https://github.com/lumeland/lume/pull/888).
 - `watcher.dependencies` is transitive: a file marked changed by a dependency
   edge is itself a dependency for the next edge.
 - Dependents of a file discovered through HMR (an importer of the changed
@@ -23,9 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- Files loaded due preprocessors are not correctly rendered.
+- Files loaded because preprocessors are not exported.
 
-## 4.0.5 - 2026-11-19
+## 1.0.5 - 2026-11-19
 
 ### Fixed
 
