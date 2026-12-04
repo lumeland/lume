@@ -126,7 +126,7 @@ class LumeLoader extends Nunjucks.Loader implements Nunjucks.ILoaderAsync {
     super();
   }
 
-  async: true = true;
+  async = true as const;
 
   isRelative(filename: string): boolean {
     return !filename.startsWith("/");
