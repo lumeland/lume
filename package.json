@@ -4,7 +4,7 @@
     "build": "sh scripts/build.sh",
     "publish": "sh scripts/publish.sh",
     "new-plugin": "node scripts/new-plugin.ts",
-    "test": "vitest run",
+    "test": "pnpm -r test",
     "test:update": "pnpm -r test:update",
     "lint": "oxlint . --fix",
     "lint:check": "oxlint .",
@@ -18,8 +18,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "typescript": "^7.0.2"
   },
   "devEngines": {
     "packageManager": {
