@@ -19,7 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Updated `@lumeland/dom` to v1.0.0. This version is a Node rewrite of the original package by b-fuse.
+- Updated `@lumeland/dom` to v1.x. This version is a Node rewrite of the original package by b-fuse.
+
+### Fixed
+
+- Files loaded due preprocessors are not correctly rendered.
 
 ## 4.0.5 - 2026-11-19
 
