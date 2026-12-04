@@ -99,7 +99,7 @@ export function transformImages(userOptions?: Options) {
       const files = allPages.filter(filter);
 
       const hasPages = warnUntil(
-        "[transform_images plugin] No images to transform found. Make sure to add them with <code>site.add()</code>",
+        "[transform-images plugin] No images to transform found. Make sure to add them with <code>site.add()</code>",
         files.length,
       );
 
@@ -165,7 +165,7 @@ export function transformImages(userOptions?: Options) {
       }
 
       if (transformed) {
-        log.info(`[transform_images plugin] Processed ${page.sourcePath}`);
+        log.info(`[transform-images plugin] Processed ${page.sourcePath}`);
       }
 
       // Remove the original page if a new one was created with the same URL
@@ -206,7 +206,7 @@ async function transform(
 
       default:
         if (!options.functions[name]) {
-          log.error(`[transform_images plugin] Unknown transformation: ${name}`);
+          log.error(`[transform-images plugin] Unknown transformation: ${name}`);
           continue;
         }
 
