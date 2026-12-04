@@ -1,6 +1,6 @@
 {
   "name": "@lumeland/plugin-source-maps",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Plugin to generate source maps files for CSS and JS.",
   "keywords": [
     "lume-plugin"
