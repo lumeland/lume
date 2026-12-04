@@ -1,4 +1,5 @@
-import { getExtension, getPathAndExtension } from "@lumeland/core/utils/path.ts";
+import { getPathAndExtension } from "@lumeland/core/utils/path.ts";
+import Path from "@lumeland/core/path.ts";
 import { filesToPages } from "@lumeland/core/file.ts";
 import { log, warnUntil } from "@lumeland/core/utils/log.ts";
 import { Merge, merge } from "@lumeland/core/utils/object.ts";
@@ -16,6 +17,8 @@ export interface Options {
   functions?: Record<string, TransformationFunction>;
   /** Limit number of images processed concurrently. Uses global concurrency limit if not set. */
   concurrency?: number;
+  /** Whether keep the original image or remove it from the output */
+  outputOriginalImages?: boolean;
 }
 
 export type TransformationFunction = (image: Sharp, ...args: any[]) => void;
@@ -53,7 +56,8 @@ const supportedExtensions = new Set([
 ]);
 
 const filter = (fileOrPage: Page | StaticFile) =>
-  supportedExtensions.has(getExtension(fileOrPage.outputPath)) && !!fileOrPage.data.transformImages;
+  supportedExtensions.has(Path.extension(fileOrPage.outputPath)) &&
+  !!fileOrPage.data.transformImages;
 
 export type Format =
   | "jpeg"
@@ -165,7 +169,7 @@ export function transformImages(userOptions?: Options) {
       }
 
       // Remove the original page if a new one was created with the same URL
-      if (removeOriginal) {
+      if (removeOriginal || options.outputOriginalImages === false) {
         allPages.splice(allPages.indexOf(page), 1);
       }
     }
