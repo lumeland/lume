@@ -4,7 +4,6 @@ import { log } from "@lumeland/core/utils/log.ts";
 import { read } from "@lumeland/core/utils/read.ts";
 import { concurrent } from "@lumeland/core/utils/concurrent.ts";
 import { Page } from "@lumeland/core/file.ts";
-import { basename, toFileUrl } from "../deps/path.ts";
 import { toBase64 } from "@lumeland/core/services/global.ts";
 import Path from "@lumeland/core/path.ts";
 
@@ -59,11 +58,11 @@ export function sourceMaps(userOptions?: Options) {
           sourceMap.sourcesContent = undefined;
         }
       } catch (err) {
-        log.error(`[source_maps plugin] ${(err as Error).message}`, [...sourceMap.sources]);
+        log.error(`[source-maps plugin] ${(err as Error).message}`, [...sourceMap.sources]);
       }
 
       // Relative paths (eg. "../bar") look better in the dev-tools.
-      sourceMap.sourceRoot = toFileUrl(site.root()).href;
+      sourceMap.sourceRoot = Path.toFileUrl(site.root()).href;
       sourceMap.sources = sourceMap.sources.map((url: string) =>
         url.replace(sourceMap.sourceRoot!, ""),
       );
@@ -79,7 +78,7 @@ export function sourceMaps(userOptions?: Options) {
       // Create a source map file
       const url = file.outputPath + ".map";
       sourceMap.file = url;
-      file.content += addSourceMap(file.outputPath, `./${basename(url)}`);
+      file.content += addSourceMap(file.outputPath, `./${Path.basename(url)}`);
       files.push(Page.create({ url, content: JSON.stringify(sourceMap) }));
     }
   };
@@ -136,12 +135,13 @@ export function saveAsset(site: Site, page: Page, content: string, sourceMap?: S
   }
 
   // Normalize any source url
+  const dir = Path.dirname(page.sourcePath);
   function normalizeSource(source: string): string {
     if (isUrl(source)) {
       return source;
     }
 
-    return Path.createDecoded(source).addBase(root).url.href;
+    return Path.createDecoded(Path.join(dir, source)).addBase(root).url.href;
   }
 
   sourceMap.sources = sourceMap.sources
