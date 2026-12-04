@@ -1,6 +1,5 @@
 import { isUrl } from "./path.ts";
 import { readFile as readFile_, readTextFile } from "../services/fs.ts";
-import Path from "../path.ts";
 
 import type Cache from "../cache.ts";
 let cache: Cache | undefined;
@@ -37,8 +36,7 @@ export async function read(
   const url = new URL(path);
 
   if (url.protocol === "file:") {
-    const path = Path.fromFileUrl(url);
-    return isBinary ? readFile_(path) : readTextFile(path);
+    return isBinary ? readFile_(url.toString()) : readTextFile(url.toString());
   }
 
   const cached = isBinary ? cache?.getBytes([url]) : cache?.getText([url]);

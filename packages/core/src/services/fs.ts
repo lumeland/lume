@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 
 /** Read a binary file */
 export async function readFile(file: string): Promise<Uint8Array<ArrayBuffer>> {
-  const buf = await fsPromises.readFile(file);
+  const buf = await fsPromises.readFile(toPath(file));
   return new Uint8Array(
     buf.buffer as ArrayBuffer,
     buf.byteOffset,

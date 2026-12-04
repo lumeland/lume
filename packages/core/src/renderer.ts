@@ -219,7 +219,7 @@ export default class Renderer {
     const { content } = data;
     delete data.content;
 
-    return await this.render<Content>(content, data, page.src.path + page.src.ext);
+    return await this.render<Content>(content ?? page.content, data, page.src.path + page.src.ext);
   }
 
   /** Render the page layout */
