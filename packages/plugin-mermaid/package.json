@@ -22,7 +22,7 @@
     "test:update": "vitest run -u"
   },
   "dependencies": {
-    "mermaid": "^13.0.0-beta.7"
+    "mermaid": "^13.0.0"
   },
   "devDependencies": {
     "@lumeland/testing": "workspace:^",
