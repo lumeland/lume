@@ -1,4 +1,4 @@
-import { fromFileUrl, toFileUrl, posix } from "../deps/path.ts";
+import { fromFileUrl, toFileUrl, posix, SEPARATOR } from "../deps/path.ts";
 import { decodeURIComponentSafe } from "./utils/path.ts";
 
 const WINDOWS_ABSOLUTE = /^\w:[\\/]/;
@@ -22,15 +22,15 @@ export default class Path {
   }
 
   static join(...paths: string[]): string {
-    return posix.join(...paths.map(toPosix));
+    return posix.join(...paths);
   }
 
   static dirname(path: string): string {
-    return posix.dirname(toPosix(path));
+    return posix.dirname(path);
   }
 
   static relative(from: string, to: string): string {
-    return posix.relative(toPosix(from), toPosix(to));
+    return posix.relative(from, to);
   }
 
   static extension(path: string): string {
@@ -38,7 +38,7 @@ export default class Path {
   }
 
   static basename(path: string, extension?: string): string {
-    return posix.basename(toPosix(path), extension);
+    return posix.basename(path, extension);
   }
 
   static fromFileUrl(url: string | URL): string {
@@ -154,14 +154,12 @@ function parse(path: string): [string | undefined, string] {
 
   if (path.match(WINDOWS_ABSOLUTE)) {
     drive = path[0];
-    path = path.slice(2);
+    path = path.slice(2).replaceAll("\\", "/");
+  } else if (SEPARATOR !== "/") {
+    path = path.replaceAll("\\", "/");
   }
 
   path = Path.join("/", path);
 
   return [drive, path];
-}
-
-function toPosix(path: string): string {
-  return path.replaceAll("\\", "/");
 }
