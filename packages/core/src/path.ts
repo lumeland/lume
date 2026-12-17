@@ -112,11 +112,12 @@ export default class Path {
   }
 
   addBase(base: string | Path): this {
-    if (base instanceof Path) {
-      this.#drive = base.#drive;
+    if (typeof base === "string") {
+      base = Path.create(base);
     }
 
-    base = Path.create(base).toString();
+    this.#drive = base.#drive;
+    base = base.toString();
 
     if (!this.#path.startsWith(base)) {
       this.#path = Path.join(base, this.#path);
