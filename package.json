@@ -3,6 +3,8 @@
   "scripts": {
     "build": "sh scripts/build.sh",
     "publish": "sh scripts/publish.sh",
+    "outdated-deps": "pnpm -r outdated",
+    "update-deps": "pnpm -r update --latest",
     "new-plugin": "node scripts/new-plugin.ts",
     "test": "pnpm -r test",
     "test:update": "pnpm -r test:update",
