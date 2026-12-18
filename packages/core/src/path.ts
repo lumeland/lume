@@ -1,12 +1,13 @@
-import { fromFileUrl, toFileUrl, posix, SEPARATOR } from "../deps/path.ts";
+import { posix } from "../deps/path.ts";
 import { decodeURIComponentSafe } from "./utils/path.ts";
 
+const SEPARATOR = /[\\/]/;
 const WINDOWS_ABSOLUTE = /^\w:[\\/]/;
 const EXTENSION = /\.\w+$/;
 
 export default class Path {
   #drive: string | undefined;
-  #path: string;
+  #paths: string[];
 
   static create(path: string | Path): Path {
     if (typeof path === "string") {
@@ -21,12 +22,12 @@ export default class Path {
     return Path.create(decodeURIComponentSafe(path));
   }
 
-  static join(...paths: string[]): string {
-    return posix.join(...paths);
+  static join(path: string | Path, ...paths: string[]): string {
+    return Path.create(path).join(...paths).toString();
   }
 
   static dirname(path: string): string {
-    return posix.dirname(path);
+    return Path.create(path).dirname;
   }
 
   static relative(from: string, to: string): string {
@@ -34,7 +35,7 @@ export default class Path {
   }
 
   static extension(path: string): string {
-    return path.match(EXTENSION)?.[0].toLowerCase() ?? "";
+    return extension(path);
   }
 
   static basename(path: string, extension?: string): string {
@@ -42,98 +43,100 @@ export default class Path {
   }
 
   static fromFileUrl(url: string | URL): string {
-    return fromFileUrl(url);
+    return Path.create(url.toString()).full;
   }
 
-  static toFileUrl(path: string): URL {
-    return toFileUrl(path);
+  static toFileUrl(path: string | Path): URL {
+    return Path.create(path).url;
   }
 
-  private constructor(drive: string | undefined, path: string) {
+  private constructor(drive: string | undefined, paths: string[]) {
     this.#drive = drive;
-    this.#path = path;
+    this.#paths = paths;
   }
 
   clone(): Path {
-    return new Path(this.#drive, this.#path);
+    return new Path(this.#drive, this.#paths);
   }
 
   get dirname(): string {
-    return Path.dirname(this.#path);
+    return join(this.#paths.slice(0, -1));
   }
 
   toString() {
-    return this.#path;
+    return join(this.#paths);
   }
 
   valueOf() {
-    return this.#path;
+    return this.toString();
   }
 
   get full(): string {
-    return this.#drive ? `${this.#drive}:${this.#path}` : this.#path;
+    return this.#drive ? `${this.#drive}:${this.toString()}` : this.toString();
   }
 
   get url(): URL {
-    return Path.toFileUrl(this.full);
+    return new URL(`file://${this.full}`);
   }
 
   get basename(): string {
-    return Path.basename(this.#path, this.extension);
+    const last = this.#paths.at(-1);
+    if (!last) return "";
+    const ext = extension(last).length;
+    return ext ? last.slice(0, -ext) : last;
   }
 
   get extension(): string {
-    return Path.extension(this.#path);
+    const last = this.#paths.at(-1);
+    return last ? extension(last) : "";
   }
 
   set extension(ext: string) {
-    const length = this.extension.length;
-    this.#path = `${length ? this.#path.slice(0, -length) : this.#path}${ext}`;
+    if (this.#paths.length) {
+      this.#paths[this.#paths.length - 1] = `${this.basename}${ext}`;
+    }
   }
 
   join(...paths: string[]): this {
-    this.#path = Path.join(this.#path, ...paths);
+    this.#paths = normalize([
+      ...this.#paths,
+      ...paths.map((p) => p.split(SEPARATOR)).flat(),
+    ]);
     return this;
   }
 
   removeBase(base: string | Path): this {
+    base = Path.create(base);
     this.#drive = undefined;
-    base = Path.create(base).toString();
 
-    if (base.length > 1 && base.endsWith("/")) {
-      base = base.slice(0, -1);
-    }
-
-    if (this.#path === base || this.#path.startsWith(base)) {
-      this.#path = Path.join("/", this.#path.slice(base.length));
+    for (const path of base.#paths) {
+      if (this.#paths[0] !== path) {
+        break
+      }
+      this.#paths.shift();
     }
 
     return this;
   }
 
   addBase(base: string | Path): this {
-    if (typeof base === "string") {
-      base = Path.create(base);
-    }
-
+    base = Path.create(base);
     this.#drive = base.#drive;
-    base = base.toString();
-
-    if (!this.#path.startsWith(base)) {
-      this.#path = Path.join(base, this.#path);
-    }
+    this.#paths.unshift(...base.#paths);
 
     return this;
   }
 
   belongsTo(base: string | Path): boolean {
-    base = Path.create(base).toString();
+    base = Path.create(base);
 
-    if (base.length > 1 && base.endsWith("/")) {
-      base = base.slice(0, -1);
+    for (const [index, path] of base.#paths.entries()) {
+      if (this.#paths[index] !== path) {
+        return false;
+      }
     }
 
-    return this.#path === base || this.#path.startsWith(base);
+    return true;
   }
 
   relativeTo(dest: string): string {
@@ -145,21 +148,39 @@ export default class Path {
   }
 }
 
-function parse(path: string): [string | undefined, string] {
+function parse(path: string): [string | undefined, string[]] {
   let drive: string | undefined;
 
   if (path.startsWith("file://")) {
-    path = Path.fromFileUrl(path);
+    path = path.slice(7);
   }
 
   if (path.match(WINDOWS_ABSOLUTE)) {
     drive = path[0];
-    path = path.slice(2).replaceAll("\\", "/");
-  } else if (SEPARATOR !== "/") {
-    path = path.replaceAll("\\", "/");
+    path = path.slice(2);
   }
 
-  path = Path.join("/", path);
+  return [
+    drive,
+    normalize(path.split(SEPARATOR)),
+  ];
+}
 
-  return [drive, path];
+function normalize(parts: string[]) {
+  const result = [];
+
+  for (const part of parts) {
+    if (part === "..") result.pop();
+    else if (part && part !== ".") result.push(part);
+  }
+
+  return result;
+}
+
+function join(paths: string[]): string {
+  return `/${paths.join("/")}`;
+}
+
+function extension(path: string): string {
+  return path.match(EXTENSION)?.[0].toLowerCase() ?? "";
 }
