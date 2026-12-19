@@ -1,7 +1,7 @@
 import { parse, stringify } from "../deps/yaml.ts";
 import { extract, test } from "../deps/front-matter.ts";
 import { ensureDir } from "./utils/fs.ts";
-import { dirname, join, toFileUrl, relative } from "../deps/path.ts";
+import Path from "./path.ts";
 import { isGenerator } from "./utils/generator.ts";
 import { log } from "./utils/log.ts";
 import { isUrl } from "./utils/path.ts";
@@ -82,7 +82,7 @@ export default class Archetypes {
       throw new Error("Archetype content is required.");
     }
 
-    const fullPath = join(base === "root" ? this.root : this.src, path);
+    const fullPath = Path.join(base === "root" ? this.root : this.src, path);
 
     if (content instanceof URL) {
       return await saveFile(fullPath, await read(content.href, true), overwrite);
@@ -131,7 +131,7 @@ export default class Archetypes {
     }
 
     if (name.startsWith(".")) {
-      return (await import(toFileUrl(join(cwd(), name)).href)).default;
+      return (await import(Path.create(cwd()).join(name).url.href)).default;
     }
 
     if (isUrl(name)) {
@@ -140,8 +140,8 @@ export default class Archetypes {
 
     return (
       await Promise.any([
-        import(toFileUrl(join(this.root, `_archetypes/${name}.ts`)).href),
-        import(toFileUrl(join(this.root, `_archetypes/${name}.js`)).href),
+        import(Path.create(this.root).join(`_archetypes/${name}.ts`).url.href),
+        import(Path.create(this.root).join(`_archetypes/${name}.js`).url.href),
       ])
     ).default;
   }
@@ -174,7 +174,7 @@ export interface ArchetypeRemote {
 }
 
 async function saveFile(path: string, content: string | Uint8Array, overwrite = false) {
-  ensureDir(dirname(path));
+  ensureDir(Path.dirname(path));
 
   try {
     if (content instanceof Uint8Array) {
@@ -183,7 +183,7 @@ async function saveFile(path: string, content: string | Uint8Array, overwrite = 
       await writeTextFile(path, content, !overwrite);
     }
 
-    const relPath = relative(cwd(), path);
+    const relPath = Path.relative(cwd(), path);
 
     if (overwrite) {
       log.info(`✔️ Updated file: <gray>${relPath}</gray>`);
@@ -242,7 +242,7 @@ async function remoteToFile(remote: ArchetypeRemote): Promise<ArchetypeFile[]> {
   if (isFromCdn(url) || url.startsWith("file:")) {
     const files = await getFiles(url, remote.files);
     return Array.from(files).map(([file, url]) => ({
-      path: join(remote.path ?? "/", file),
+      path: Path.join(remote.path ?? "/", file),
       overwrite,
       content: new URL(url),
     }));
@@ -250,7 +250,7 @@ async function remoteToFile(remote: ArchetypeRemote): Promise<ArchetypeFile[]> {
 
   if (isUrl(url)) {
     return remote.files.map((file) => ({
-      path: join(remote.path ?? "/", file),
+      path: Path.join(remote.path ?? "/", file),
       overwrite,
       content: new URL(url),
     }));

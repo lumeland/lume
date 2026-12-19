@@ -1,11 +1,11 @@
-import { join } from "../../deps/path.ts";
+import Path from "../path.ts";
 import { FsError, mkdirSync, readDirSync, removeSync, statSync } from "../services/fs.ts";
 
 /** Ensure a directory is empty */
 export function emptyDir(dir: string): void {
   try {
     for (const item of readDirSync(dir)) {
-      removeSync(join(dir, item.name), true);
+      removeSync(Path.join(dir, item.name), true);
     }
   } catch (error) {
     if ((error as FsError).code !== "not-found") {

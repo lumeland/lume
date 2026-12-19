@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { fromFileUrl } from "../../deps/path.ts";
 import Path from "../../src/path.ts";
 
 describe("Path class", async () => {
@@ -10,7 +9,9 @@ describe("Path class", async () => {
     expect(removeBase("/foo/", "/foo")).toBe("/");
     expect(removeBase("/foo/", "/ola")).toBe("/ola");
     expect(removeBase("/foo/", "/../ola")).toBe("/ola");
-    expect(removeBase(import.meta.dirname, fromFileUrl(import.meta.resolve("./foo")))).toBe("/foo");
+    expect(removeBase(import.meta.dirname, Path.fromFileUrl(import.meta.resolve("./foo")))).toBe(
+      "/foo",
+    );
   });
 
   it("Get/Set extension", async () => {

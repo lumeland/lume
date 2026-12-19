@@ -26,7 +26,7 @@ export default class Path {
   }
 
   static dirname(path: string | Path): string {
-    return Path.create(path).dirname;
+    return Path.create(path).fullDirname;
   }
 
   static relative(from: string | Path, to: string): string {
@@ -70,6 +70,12 @@ export default class Path {
     return join(paths);
   }
 
+  get fullDirname(): string {
+    const paths = this.paths.filter(Boolean).slice(0, -1);
+
+    return join(paths, this.drive);
+  }
+
   toString() {
     return join(this.paths);
   }
@@ -79,7 +85,7 @@ export default class Path {
   }
 
   get full(): string {
-    return this.drive ? `${this.drive}:${this.toString()}` : this.toString();
+    return join(this.paths, this.drive);
   }
 
   get url(): URL {
@@ -196,8 +202,9 @@ function normalize(parts: string[]) {
   return result;
 }
 
-function join(paths: string[]): string {
-  return `/${paths.join("/")}`;
+function join(paths: string[], drive?: string): string {
+  const path = `/${paths.join("/")}`;
+  return drive ? `${drive}:${path}` : path;
 }
 
 function extension(path: string): string {
