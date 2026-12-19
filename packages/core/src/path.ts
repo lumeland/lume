@@ -6,13 +6,13 @@ const WINDOWS_ABSOLUTE = /^\w:[\\/]/;
 const EXTENSION = /\.\w+$/;
 
 export default class Path {
-  #drive: string | undefined;
-  #paths: string[];
+  drive: string | undefined;
+  paths: string[];
 
   static create(path: string | Path): Path {
     if (typeof path === "string") {
       const [d, p] = parse(path);
-      return new Path(d, p);
+      return new Path(d, normalize(p));
     }
 
     return path;
@@ -53,22 +53,22 @@ export default class Path {
   }
 
   private constructor(drive: string | undefined, paths: string[]) {
-    this.#drive = drive;
-    this.#paths = paths;
+    this.drive = drive;
+    this.paths = paths;
   }
 
   clone(): Path {
-    return new Path(this.#drive, [...this.#paths]);
+    return new Path(this.drive, [...this.paths]);
   }
 
   get dirname(): string {
-    const paths = !this.#paths.at(-1) ? this.#paths.slice(0, -2) : this.#paths.slice(0, -1);
+    const paths = !this.paths.at(-1) ? this.paths.slice(0, -2) : this.paths.slice(0, -1);
 
     return join(paths);
   }
 
   toString() {
-    return join(this.#paths);
+    return join(this.paths);
   }
 
   valueOf() {
@@ -76,7 +76,7 @@ export default class Path {
   }
 
   get full(): string {
-    return this.#drive ? `${this.#drive}:${this.toString()}` : this.toString();
+    return this.drive ? `${this.drive}:${this.toString()}` : this.toString();
   }
 
   get url(): URL {
@@ -84,40 +84,40 @@ export default class Path {
   }
 
   get basename(): string {
-    let last = this.#paths.at(-1);
-    if (!last) return this.#paths.at(-2) ?? "";
+    let last = this.paths.at(-1);
+    if (!last) return this.paths.at(-2) ?? "";
     const ext = extension(last).length;
     return ext ? last.slice(0, -ext) : last;
   }
 
   get extension(): string {
-    let last = this.#paths.at(-1);
+    let last = this.paths.at(-1);
     return last ? extension(last) : "";
   }
 
   set extension(ext: string) {
-    let last = this.#paths.at(-1);
+    let last = this.paths.at(-1);
     if (last) {
       const oldExt = extension(last).length;
       if (oldExt) last = last.slice(0, -oldExt);
-      this.#paths[this.#paths.length - 1] = `${last}${ext}`;
+      this.paths[this.paths.length - 1] = `${last}${ext}`;
     }
   }
 
   join(...paths: string[]): this {
-    this.#paths = normalize([...this.#paths, ...paths.map((p) => p.split(SEPARATOR)).flat()]);
+    this.paths = normalize([...this.paths, ...paths.map((p) => parse(p)[1]).flat()]);
     return this;
   }
 
   removeBase(base: string | Path): this {
     base = Path.create(base);
-    this.#drive = undefined;
+    this.drive = undefined;
 
-    for (const path of base.#paths) {
-      if (this.#paths[0] !== path) {
+    for (const path of base.paths) {
+      if (this.paths[0] !== path) {
         break;
       }
-      this.#paths.shift();
+      this.paths.shift();
     }
 
     return this;
@@ -126,9 +126,9 @@ export default class Path {
   addBase(base: string | Path): this {
     base = Path.create(base);
     this.removeBase(base);
-    this.#drive = base.#drive;
-    this.#paths.unshift(...base.#paths);
-    this.#paths = normalize(this.#paths);
+    this.drive = base.drive;
+    this.paths.unshift(...base.paths);
+    this.paths = normalize(this.paths);
 
     return this;
   }
@@ -136,8 +136,8 @@ export default class Path {
   belongsTo(base: string | Path): boolean {
     base = Path.create(base);
 
-    for (const [index, path] of base.#paths.entries()) {
-      if (this.#paths[index] !== path) {
+    for (const [index, path] of base.paths.entries()) {
+      if (this.paths[index] !== path) {
         return false;
       }
     }
@@ -166,7 +166,7 @@ function parse(path: string): [string | undefined, string[]] {
     path = path.slice(2);
   }
 
-  return [drive, normalize(path.split(SEPARATOR))];
+  return [drive, path.split(SEPARATOR)];
 }
 
 function normalize(parts: string[]) {
