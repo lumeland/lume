@@ -146,6 +146,7 @@ export default class Path {
     base = Path.create(base);
 
     for (const [index, path] of base.paths.entries()) {
+      if (!path) continue;
       if (this.paths[index] !== path) {
         return false;
       }
