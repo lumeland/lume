@@ -83,7 +83,7 @@ function getDefaultUrl(basename: string, parentPath: string, prettyUrls: boolean
     if (Path.basename(url) === "index") {
       return Path.join(Path.dirname(url), "/");
     }
-    return url ? `${url}/` : "/";
+    return Path.join(url, "/");
   }
 
   return `${url}.html`;

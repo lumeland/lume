@@ -23,7 +23,9 @@ export default class Path {
   }
 
   static join(path: string | Path, ...paths: string[]): string {
-    return Path.create(path).join(...paths).toString();
+    return Path.create(path)
+      .join(...paths)
+      .toString();
   }
 
   static dirname(path: string): string {
@@ -79,15 +81,20 @@ export default class Path {
     return new URL(`file://${this.full}`);
   }
 
-  get basename(): string {
+  get last(): string | undefined {
     const last = this.#paths.at(-1);
+    return last === "" ? this.#paths.at(-2) : last;
+  }
+
+  get basename(): string {
+    const last = this.last;
     if (!last) return "";
     const ext = extension(last).length;
     return ext ? last.slice(0, -ext) : last;
   }
 
   get extension(): string {
-    const last = this.#paths.at(-1);
+    const last = this.last;
     return last ? extension(last) : "";
   }
 
@@ -98,10 +105,7 @@ export default class Path {
   }
 
   join(...paths: string[]): this {
-    this.#paths = normalize([
-      ...this.#paths,
-      ...paths.map((p) => p.split(SEPARATOR)).flat(),
-    ]);
+    this.#paths = normalize([...this.#paths, ...paths.map((p) => p.split(SEPARATOR)).flat()]);
     return this;
   }
 
@@ -111,7 +115,7 @@ export default class Path {
 
     for (const path of base.#paths) {
       if (this.#paths[0] !== path) {
-        break
+        break;
       }
       this.#paths.shift();
     }
@@ -123,6 +127,7 @@ export default class Path {
     base = Path.create(base);
     this.#drive = base.#drive;
     this.#paths.unshift(...base.#paths);
+    this.#paths = normalize(this.#paths);
 
     return this;
   }
@@ -160,10 +165,7 @@ function parse(path: string): [string | undefined, string[]] {
     path = path.slice(2);
   }
 
-  return [
-    drive,
-    normalize(path.split(SEPARATOR)),
-  ];
+  return [drive, normalize(path.split(SEPARATOR))];
 }
 
 function normalize(parts: string[]) {
@@ -172,6 +174,11 @@ function normalize(parts: string[]) {
   for (const part of parts) {
     if (part === "..") result.pop();
     else if (part && part !== ".") result.push(part);
+  }
+
+  // Ends with /
+  if (parts.at(-1) === "") {
+    result.push("");
   }
 
   return result;
