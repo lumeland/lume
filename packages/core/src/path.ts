@@ -1,4 +1,3 @@
-import { posix } from "../deps/path.ts";
 import { decodeURIComponentSafe } from "./utils/path.ts";
 
 const SEPARATOR = /[\\/]/;
@@ -23,25 +22,29 @@ export default class Path {
   }
 
   static join(path: string | Path, ...paths: string[]): string {
-    return Path.create(path)
-      .join(...paths)
-      .full;
+    return Path.create(path).join(...paths).full;
   }
 
-  static dirname(path: string): string {
+  static dirname(path: string | Path): string {
     return Path.create(path).dirname;
   }
 
-  static relative(from: string, to: string): string {
-    return posix.relative(from, to);
+  static relative(from: string | Path, to: string): string {
+    return Path.create(from).relativeTo(to);
   }
 
   static extension(path: string): string {
     return extension(path);
   }
 
-  static basename(path: string, extension?: string): string {
-    return posix.basename(path, extension);
+  static basename(path: string | Path, extension?: string): string {
+    const { paths } = Path.create(path);
+    const last = paths.at(-1);
+    if (!last) return paths.at(-2) ?? "";
+    if (extension && last.endsWith(extension)) {
+      return last.slice(0, -extension.length);
+    }
+    return last;
   }
 
   static fromFileUrl(url: string | URL): string {
@@ -62,7 +65,7 @@ export default class Path {
   }
 
   get dirname(): string {
-    const paths = !this.paths.at(-1) ? this.paths.slice(0, -2) : this.paths.slice(0, -1);
+    const paths = this.paths.filter(Boolean).slice(0, -1);
 
     return join(paths);
   }
@@ -84,7 +87,7 @@ export default class Path {
   }
 
   get basename(): string {
-    let last = this.paths.at(-1);
+    const last = this.paths.at(-1);
     if (!last) return this.paths.at(-2) ?? "";
     const ext = extension(last).length;
     return ext ? last.slice(0, -ext) : last;
@@ -145,8 +148,16 @@ export default class Path {
     return true;
   }
 
-  relativeTo(dest: string): string {
-    return posix.relative(this.dirname, dest);
+  relativeTo(dest: string | Path): string {
+    const from = this.paths.filter(Boolean).slice(0, -1);
+    const to = Path.create(dest).paths.filter(Boolean);
+
+    let common = 0;
+    while (common < from.length && common < to.length && from[common] === to[common]) {
+      common++;
+    }
+
+    return [...from.slice(common).map(() => ".."), ...to.slice(common)].join("/");
   }
 
   contains(base: string | Path): boolean {

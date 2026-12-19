@@ -44,4 +44,17 @@ describe("Path class", async () => {
     expect(basename("/other/")).toBe("other");
     expect(basename("/other/more.txt")).toBe("more");
   });
+
+  it("Relative", () => {
+    const relative = (from: string, to: string) => Path.create(from).relativeTo(to);
+
+    expect(relative("/foo/file.txt", "/foo/bar.txt")).toBe("bar.txt");
+    expect(relative("/foo/bar/file.txt", "/foo/baz")).toBe("../baz");
+    expect(relative("/foo/bar/file.txt", "/other/file.txt")).toBe("../../other/file.txt");
+    expect(relative("/foo/file.txt", "/foo")).toBe("");
+    expect(relative("/foo/file.txt", "/")).toBe("..");
+    expect(relative("/", "/foo/bar")).toBe("foo/bar");
+    expect(relative("/foo/file.txt", "../../bar/./baz/")).toBe("../bar/baz");
+    expect(relative("/foo/bar/", "/foo/baz")).toBe("baz");
+  });
 });
