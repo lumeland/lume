@@ -12,4 +12,18 @@ describe("mermaid plugin", async () => {
 
     expect(await build(site)).toMatchSnapshot();
   });
+
+  it("ascii mode", async () => {
+    const site = getSite({
+      cwd: import.meta.resolve("./assets"),
+    });
+
+    site.use(mermaid({
+      options: {
+        format: "ascii"
+      }
+    }));
+
+    expect(await build(site)).toMatchSnapshot();
+  });
 });
