@@ -58,11 +58,13 @@ export default class Path {
   }
 
   clone(): Path {
-    return new Path(this.#drive, this.#paths);
+    return new Path(this.#drive, [...this.#paths]);
   }
 
   get dirname(): string {
-    return join(this.#paths.slice(0, -1));
+    const paths = !this.#paths.at(-1) ? this.#paths.slice(0, -2) : this.#paths.slice(0, -1);
+
+    return join(paths);
   }
 
   toString() {
@@ -81,26 +83,24 @@ export default class Path {
     return new URL(`file://${this.full}`);
   }
 
-  get last(): string | undefined {
-    const last = this.#paths.at(-1);
-    return last === "" ? this.#paths.at(-2) : last;
-  }
-
   get basename(): string {
-    const last = this.last;
-    if (!last) return "";
+    let last = this.#paths.at(-1);
+    if (!last) return this.#paths.at(-2) ?? "";
     const ext = extension(last).length;
     return ext ? last.slice(0, -ext) : last;
   }
 
   get extension(): string {
-    const last = this.last;
+    let last = this.#paths.at(-1);
     return last ? extension(last) : "";
   }
 
   set extension(ext: string) {
-    if (this.#paths.length) {
-      this.#paths[this.#paths.length - 1] = `${this.basename}${ext}`;
+    let last = this.#paths.at(-1);
+    if (last) {
+      const oldExt = extension(last).length;
+      if (oldExt) last = last.slice(0, -oldExt);
+      this.#paths[this.#paths.length - 1] = `${last}${ext}`;
     }
   }
 
@@ -125,6 +125,7 @@ export default class Path {
 
   addBase(base: string | Path): this {
     base = Path.create(base);
+    this.removeBase(base);
     this.#drive = base.#drive;
     this.#paths.unshift(...base.#paths);
     this.#paths = normalize(this.#paths);
