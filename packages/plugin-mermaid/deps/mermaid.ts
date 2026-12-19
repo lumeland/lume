@@ -1,5 +1,2 @@
-import mermaid from "mermaid";
-
-export function renderToSvg(code: string) {
-  return mermaid.render("id", code);
-}
+export { render } from "mermaid";
+export type { SvgRenderOptions, TextRenderOptions } from "mermaid";
