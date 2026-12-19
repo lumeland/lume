@@ -25,7 +25,7 @@ export default class Path {
   static join(path: string | Path, ...paths: string[]): string {
     return Path.create(path)
       .join(...paths)
-      .toString();
+      .full;
   }
 
   static dirname(path: string): string {
