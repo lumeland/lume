@@ -157,8 +157,8 @@ export default class Path {
 function parse(path: string): [string | undefined, string[]] {
   let drive: string | undefined;
 
-  if (path.startsWith("file://")) {
-    path = path.slice(7);
+  if (path.startsWith("file:///")) {
+    path = path.slice(8);
   }
 
   if (path.match(WINDOWS_ABSOLUTE)) {
