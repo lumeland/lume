@@ -15,6 +15,9 @@ export interface Options {
   root: string;
 }
 
+/**
+ * Class to register and run archetypes
+ */
 export default class Archetypes {
   archetypes = new Map<string, string | Archetype>();
   src: string;

@@ -38,6 +38,9 @@ export const defaults = {
   stopWords: [],
 } satisfies Options;
 
+/**
+ * Function to create a slugifer
+ */
 export default function createSlugifier(
   userOptions?: Options,
 ): (string: string, lang?: string) => string {

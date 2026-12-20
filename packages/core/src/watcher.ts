@@ -51,6 +51,9 @@ export interface Watcher {
   start(): Promise<void>;
 }
 
+/**
+ * Watcher implementation for the file system
+ */
 export default class FSWatcher implements Watcher {
   events: Events<WatchEvent> = new Events<WatchEvent>();
   options: Options;
@@ -228,6 +231,9 @@ export default class FSWatcher implements Watcher {
   }
 }
 
+/**
+ * Watcher implementation to use directly with the Site class
+ */
 export class SiteWatcher implements Watcher {
   site: Site;
   events: Events<WatchEvent> = new Events<WatchEvent>();

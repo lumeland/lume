@@ -32,6 +32,9 @@ export type Middleware = (
   info: HTTPHandlerInfo,
 ) => Promise<Response>;
 
+/**
+ * Class to run and manage the web server
+ */
 export default class Server {
   events: Events<any> = new Events<ServerEvent>();
   options: Merge<Options, typeof defaults>;

@@ -18,11 +18,13 @@ describe("mermaid plugin", async () => {
       cwd: import.meta.resolve("./assets"),
     });
 
-    site.use(mermaid({
-      options: {
-        format: "ascii"
-      }
-    }));
+    site.use(
+      mermaid({
+        options: {
+          format: "ascii",
+        },
+      }),
+    );
 
     expect(await build(site)).toMatchSnapshot();
   });

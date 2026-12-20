@@ -4,6 +4,9 @@ const SEPARATOR = /[\\/]/;
 const WINDOWS_ABSOLUTE = /^\w:[\\/]/;
 const EXTENSION = /\.\w+$/;
 
+/**
+ * Platform agnostic class to manage paths
+ */
 export default class Path {
   drive: string | undefined;
   paths: string[];

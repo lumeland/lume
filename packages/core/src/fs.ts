@@ -13,6 +13,9 @@ export interface Options {
   ignore: (string | ((path: string) => boolean))[];
 }
 
+/**
+ * Class no manage an entry in the filesystem
+ */
 export class Entry {
   name: string;
   path: string;
