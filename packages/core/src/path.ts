@@ -7,7 +7,7 @@ const EXTENSION = /\.\w+$/;
 /**
  * Platform agnostic class to manage paths
  */
-export default class Path {
+export class Path {
   drive: string | undefined;
   paths: string[];
 
@@ -174,6 +174,8 @@ export default class Path {
     return Path.create(base).belongsTo(this);
   }
 }
+
+export default Path;
 
 function parse(path: string): [string | undefined, string[]] {
   let drive: string | undefined;
