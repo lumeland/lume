@@ -10,6 +10,13 @@ describe("typst plugin", async () => {
 
     site.use(typst());
 
+    site.process([".svg"], (pages) => {
+      for (const page of pages) {
+        // Convert to bytes because the string is different per platform.
+        page.content = page.bytes;
+      }
+    })
+
     expect(await build(site, { avoidBinaryFilesLength: true })).toMatchSnapshot();
   });
 });
