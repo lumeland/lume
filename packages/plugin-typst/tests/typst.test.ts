@@ -10,6 +10,6 @@ describe("typst plugin", async () => {
 
     site.use(typst());
 
-    expect(await build(site)).toMatchSnapshot();
+    expect(await build(site, { avoidBinaryFilesLength: true })).toMatchSnapshot();
   });
 });

@@ -8,3 +8,4 @@ example:
     - JSON
 ---
 #include "_include/content.typ"
+#assert.eq(sys.inputs.at("x-target"), "svg")

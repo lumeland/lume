@@ -33,6 +33,7 @@ export async function build(site: Site, options?: SiteSnapshotOptions) {
     await site.build();
     if (log.hasErrors) {
       log.output();
+      throw new Error("The build retuned errors");
     }
     return getSiteSnapshot(site, options);
   } catch (error) {
