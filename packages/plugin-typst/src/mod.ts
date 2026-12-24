@@ -85,9 +85,11 @@ export class TypstEngine implements Engine {
   render(content: string, data: Record<string, unknown>, filename?: string): string | Uint8Array {
     const compiler = this.#getCompiler();
     const format = this.#format(data.url);
+    const inputData = Object.fromEntries(Object.entries(data).filter(([key]) => key !== "page"));
+
     const inputs: Record<string, string> = {
       "x-target": format,
-      "x-data": JSON.stringify(data),
+      "x-data": JSON.stringify(inputData),
     };
 
     const args: CompileDocArgs = { inputs };
