@@ -1,8 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { build, getSite } from "@lumeland/testing/site.ts";
-import typst from "../src/mod.ts";
+import typst, { TypstEngine } from "../src/mod.ts";
 
 describe("typst plugin", async () => {
+  it("resolves an include relative to a nested in-memory page", () => {
+    const engine = new TypstEngine({});
+    engine.initCompiler([], [["/guide/parts/message.typ", "Included text"]]);
+
+    const html = engine.render('#include "parts/message.typ"', {}, "/guide/index.typ");
+
+    expect(html).toContain("Included text");
+  });
+
   it("should match site snapshot", async () => {
     const site = getSite({
       cwd: import.meta.resolve("./assets"),
@@ -15,7 +24,7 @@ describe("typst plugin", async () => {
         // Convert to bytes because the string is different per platform.
         page.content = page.bytes;
       }
-    })
+    });
 
     expect(await build(site, { avoidBinaryFilesLength: true })).toMatchSnapshot();
   });

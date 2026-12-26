@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import textLoader from "@lumeland/core/loaders/text.ts";
 import binaryLoader from "@lumeland/core/loaders/binary.ts";
 import { merge } from "@lumeland/core/utils/object.ts";
@@ -8,6 +9,9 @@ import type { Entry } from "@lumeland/core/fs.ts";
 import type Site from "@lumeland/core/site.ts";
 import type { Engine, Helper } from "@lumeland/core/renderer.ts";
 import type { CompileDocArgs } from "../deps/typst.ts";
+
+// The compiler looks up virtual sources by native absolute path, including the drive on Windows.
+const workspace = resolve("/");
 
 export interface Options {
   /** Options used when exporting to PDF. */
@@ -52,12 +56,12 @@ export class TypstEngine implements Engine {
   initCompiler(fontBlobs: Buffer[], sources: [string, string][]) {
     if (!this.#compiler) {
       this.#compiler = NodeCompiler.create({
-        workspace: "/",
+        workspace,
         fontArgs: [{ fontBlobs }],
       });
     }
     for (const [path, content] of sources) {
-      this.#compiler.addSource(path, content);
+      this.#compiler.addSource(resolve(workspace, path), content);
     }
   }
 
@@ -95,8 +99,8 @@ export class TypstEngine implements Engine {
     const args: CompileDocArgs = { inputs };
 
     if (filename) {
-      compiler.addSource(filename, content);
-      args.mainFilePath = filename;
+      args.mainFilePath = resolve(workspace, filename);
+      compiler.addSource(args.mainFilePath, content);
     } else {
       args.mainFileContent = content;
     }
