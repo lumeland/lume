@@ -4,7 +4,8 @@ import typst, { TypstEngine } from "../src/mod.ts";
 
 describe("typst plugin", async () => {
   it("resolves an include relative to a nested in-memory page", () => {
-    const engine = new TypstEngine({});
+    const site = getSite({ src: "content" });
+    const engine = new TypstEngine(site, {});
     engine.initCompiler([], [["/guide/parts/message.typ", "Included text"]]);
 
     const html = engine.render('#include "parts/message.typ"', {}, "/guide/index.typ");
