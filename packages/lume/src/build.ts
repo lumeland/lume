@@ -73,6 +73,9 @@ export async function build({ config, serve, watch, dryRun, inspect: inspector }
 
   if (server || watch) {
     site.use(dev({ serve }));
+  } else if (log.hasErrors) {
+    log.output();
+    exit(1);
   }
 
   log.output();

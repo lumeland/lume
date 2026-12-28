@@ -14,7 +14,7 @@ cli
   .option("-s, --serve", "Start a live-reloading web server and watch changes.")
   .option("-p, --port <number>", "The port where the server runs.", { default: 3000 })
   .option("--hostname <hostname>", "The hostname where the server runs.", { default: "localhost" })
-  .option("--dry-run", "Test the build without generating the files")
+  .option("--dry-run", "Test the build without generating the files.")
   .option("-o, --open", "Open the site in a browser.", { default: false })
   .option("-w, --watch", "Build and watch changes.", { default: false })
   .option("-i, --inspect", "Opens an inspector server for debugging.", { default: false })

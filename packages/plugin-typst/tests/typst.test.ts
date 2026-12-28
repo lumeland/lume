@@ -15,7 +15,7 @@ describe("typst plugin", async () => {
         // Convert to bytes because the string is different per platform.
         page.content = page.bytes;
       }
-    })
+    });
 
     expect(await build(site, { avoidBinaryFilesLength: true })).toMatchSnapshot();
   });
